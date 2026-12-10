@@ -18,7 +18,7 @@ jobs:
 
   tests:
     name: "pytest (${{ matrix.NAME }})"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         include:
@@ -29,12 +29,12 @@ jobs:
 
     steps:
       - name: Check out the codebase.
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: '${{ env.ROLE_NAME }}'
 
       - name: Cache PIP
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ matrix.PYTHON_VERSION }}-${{ hashFiles('**/requirements.txt') }}
@@ -42,7 +42,7 @@ jobs:
             ${{ runner.os }}-pip-${{ matrix.PYTHON_VERSION }}-
 
       - name: Set up Python.
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '${{ matrix.PYTHON_VERSION }}'
 
@@ -64,7 +64,7 @@ jobs:
 
   lint:
     name: "Lint (${{ matrix.NAME }})"
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     strategy:
       matrix:
         include:
@@ -77,12 +77,12 @@ jobs:
 
     steps:
       - name: Check out the codebase.
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: '${{ env.ROLE_NAME }}'
 
       - name: Cache PIP
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/pip
           key: ${{ runner.os }}-pip-${{ matrix.NAME }}-${{ hashFiles('**/requirements.txt') }}
@@ -93,7 +93,7 @@ jobs:
         run: "printf '[defaults]\nroles_path=./tests/requirements/:../' > ansible.cfg"
 
       - name: Set up Python 3.
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.9.x'
 
