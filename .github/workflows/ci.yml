@@ -22,10 +22,10 @@ jobs:
     strategy:
       matrix:
         include:
-          - NAME: Python 3.6
-            PYTHON_VERSION: 3.6
-          - NAME: Python 3.7
-            PYTHON_VERSION: 3.7
+          - NAME: Python 3.9
+            PYTHON_VERSION: '3.9'
+          - NAME: Python 3.12
+            PYTHON_VERSION: '3.12'
 
     steps:
       - name: Check out the codebase.
