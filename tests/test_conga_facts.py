@@ -3,6 +3,13 @@ import yaml
 
 from mock import Mock, MagicMock, patch
 
+try:
+    # ansible-core >= 2.19 only templates strings marked as trusted
+    from ansible.template import trust_as_template
+except ImportError:
+    def trust_as_template(value):
+        return value
+
 from ansible.playbook.task import Task
 from ansible.parsing.dataloader import DataLoader
 from ansible.template import Templar
@@ -27,7 +34,7 @@ class MockModule(ActionModule):
         self._task_vars = None
         with open('tests/fixtures/model.yaml') as f:
             mock_loader = MagicMock(DataLoader)
-            mock_loader.load.return_value = yaml.load(f.read())
+            mock_loader.load.return_value = yaml.safe_load(f.read())
             self._loader = mock_loader
 
     def run(self, task_vars=TASK_VARS):
@@ -199,15 +206,15 @@ class TestCongaFactsPlugin(unittest.TestCase):
 
     def test_variable_interpolation(self):
         task_vars = dict(TASK_VARS)
-        task_vars['conga_role_mapping'] = "{{ my_role }}"
+        task_vars['conga_role_mapping'] = trust_as_template("{{ my_role }}")
         mock_module = MockModule(Task())
-        mock_module.templar.set_available_variables({'my_role': 'cms'})
+        mock_module.templar.available_variables = {'my_role': 'cms'}
         facts = mock_module.get_facts(task_vars)
         self.assertEqual("cms", facts.get('conga_role'))
 
     def test_variable_interpolation_undefined(self):
         task_vars = dict(TASK_VARS)
-        task_vars['conga_role_mapping'] = "{{ my_role }}"
+        task_vars['conga_role_mapping'] = trust_as_template("{{ my_role }}")
         result = MockModule(Task()).run(task_vars)
         self.assertTrue(result.get('failed'))
 
